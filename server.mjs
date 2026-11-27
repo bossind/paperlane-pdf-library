@@ -3,6 +3,7 @@ import http from "node:http";
 const PORT = Number(process.env.PORT || 10000);
 const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
 const SUPABASE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || "";
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "https://paperlane-pdf-library.onrender.com";
 const BUCKET = "paperlane-pdfs";
 const MAX_BYTES = 50 * 1024 * 1024;
@@ -53,7 +54,7 @@ async function requireAdmin(req) {
   const token = tokenOf(req);
   if (!token) throw Object.assign(new Error("Please sign in again."), { status: 401 });
   const user = await supa("/auth/v1/user", token);
-  if (!user?.id || user?.app_metadata?.role !== "admin") {
+  if (!ADMIN_EMAIL || !user?.id || !user?.email_confirmed_at || String(user.email || "").trim().toLowerCase() !== ADMIN_EMAIL) {
     throw Object.assign(new Error("This account is not authorized as a Paperlane admin."), { status: 403 });
   }
   return { token, user };
