@@ -54,7 +54,7 @@ async function requireAdmin(req) {
   const token = tokenOf(req);
   if (!token) throw Object.assign(new Error("Please sign in again."), { status: 401 });
   const user = await supa("/auth/v1/user", token);
-  if (!ADMIN_EMAIL || !user?.id || !user?.email_confirmed_at || String(user.email || "").trim().toLowerCase() !== ADMIN_EMAIL) {
+  if (!ADMIN_EMAIL || !user?.id || String(user.email || "").trim().toLowerCase() !== ADMIN_EMAIL) {
     throw Object.assign(new Error("This account is not authorized as a Paperlane admin."), { status: 403 });
   }
   return { token, user };
